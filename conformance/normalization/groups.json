@@ -1,0 +1,421 @@
+[
+  {
+    "id": "N001",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"and":[{"field":"b","op":"eq","value":1},{"field":"c","op":"eq","value":1}]}
+        ]
+      }
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {
+      "beforeNodes": 5,
+      "afterNodes": 4,
+      "changes": [{"rule":"DQ-N001","path":"$.where","removedNodes":1}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "N002",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"or":[{"field":"b","op":"eq","value":1},{"field":"a","op":"eq","value":1}]},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    },
+    "options": {},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {
+      "beforeNodes": 5,
+      "afterNodes": 4,
+      "changes": [{"rule":"DQ-N002","path":"$.where","removedNodes":1}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "N003",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"or":[{"field":"a","op":"eq","value":1}]}]}
+    },
+    "expected": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "report": {
+      "beforeNodes": 3,
+      "afterNodes": 1,
+      "changes": [
+        {"rule":"DQ-N003","path":"$.where.and[0]","removedNodes":1},
+        {"rule":"DQ-N003","path":"$.where","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "N004",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"not":{"not":{"not":{"field":"a","op":"eq","value":1}}}}
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"not":{"field":"a","op":"eq","value":1}}
+    },
+    "report": {
+      "beforeNodes": 4,
+      "afterNodes": 2,
+      "changes": [{"rule":"DQ-N004","path":"$.where.not","removedNodes":2}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "mixed-boundary",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"or":[{"field":"b","op":"eq","value":1},{"field":"c","op":"eq","value":1}]},
+          {"not":{"and":[{"field":"a","op":"eq","value":1},{"field":"b","op":"eq","value":1}]}}
+        ]
+      }
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"or":[{"field":"b","op":"eq","value":1},{"field":"c","op":"eq","value":1}]},
+          {"not":{"and":[{"field":"a","op":"eq","value":1},{"field":"b","op":"eq","value":1}]}}
+        ]
+      }
+    }
+  },
+  {
+    "id": "bottom-up",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"not":{"not":{"and":[{"field":"b","op":"eq","value":1},{"field":"c","op":"eq","value":1}]}}}
+        ]
+      }
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"a","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {
+      "beforeNodes": 7,
+      "afterNodes": 4,
+      "changes": [
+        {"rule":"DQ-N004","path":"$.where.and[1]","removedNodes":2},
+        {"rule":"DQ-N001","path":"$.where","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "standard-keeps-duplicates",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1}
+        ]
+      }
+    },
+    "options": {"profile":"standard"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {"beforeNodes":4,"afterNodes":4,"changes":[],"skipped":null}
+  },
+  {
+    "id": "N005",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"a","op":"eq","value":1},{"op":"eq","value":1,"field":"a"}]}
+    },
+    "options": {"profile":"canonical"},
+    "expected": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "report": {
+      "beforeNodes": 3,
+      "afterNodes": 1,
+      "changes": [
+        {"rule":"DQ-N005","path":"$.where","removedNodes":1},
+        {"rule":"DQ-N003","path":"$.where","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "N006",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"c","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1}
+        ]
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"a","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {
+      "beforeNodes": 4,
+      "afterNodes": 4,
+      "changes": [{"rule":"DQ-N006","path":"$.where","removedNodes":0}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "nested-dedup",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"and":[{"field":"b","op":"eq","value":1},{"field":"a","op":"eq","value":1}]},
+          {"and":[{"field":"a","op":"eq","value":1},{"field":"b","op":"eq","value":1}]}
+        ]
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1},{"field":"b","op":"eq","value":1}]}
+    },
+    "report": {
+      "beforeNodes": 7,
+      "afterNodes": 3,
+      "changes": [
+        {"rule":"DQ-N006","path":"$.where.or[0]","removedNodes":0},
+        {"rule":"DQ-N005","path":"$.where","removedNodes":3},
+        {"rule":"DQ-N003","path":"$.where","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "custom-first",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1},
+          {"field":"b","op":"eq","value":1}
+        ]
+      }
+    },
+    "options": {"deduplicate":true},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"b","op":"eq","value":1},{"field":"a","op":"eq","value":1}]}
+    }
+  },
+  {
+    "id": "custom-no-single",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1},{"field":"a","op":"eq","value":1}]}
+    },
+    "options": {"profile":"custom","deduplicate":true,"removeSingleGroups":false},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1}]}
+    }
+  },
+  {
+    "id": "custom-no-flatten",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"c","op":"eq","value":1},
+          {"and":[{"field":"b","op":"eq","value":1},{"field":"a","op":"eq","value":1}]}
+        ]
+      }
+    },
+    "options": {"flattenLogicalGroups":false,"sortLogicalGroups":true},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"and":[{"field":"a","op":"eq","value":1},{"field":"b","op":"eq","value":1}]},
+          {"field":"c","op":"eq","value":1}
+        ]
+      }
+    }
+  },
+  {
+    "id": "custom-not",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"not":{"not":{"or":[{"field":"a","op":"eq","value":1}]}}}
+    },
+    "options": {"removeDoubleNegation":false},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"not":{"not":{"field":"a","op":"eq","value":1}}}
+    }
+  },
+  {
+    "id": "total-order",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"k","op":"eq","value":""},
+          {"field":"k","op":"eq","value":"😀"},
+          {"field":"k","op":"eq","value":"雪"},
+          {"field":"k","op":"eq","value":"2"},
+          {"field":"k","op":"eq","value":"10"},
+          {"field":"k","op":"eq","value":10},
+          {"field":"k","op":"eq","value":2},
+          {"field":"k","op":"eq","value":-2},
+          {"field":"k","op":"eq","value":true},
+          {"field":"k","op":"eq","value":false}
+        ]
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"k","op":"eq","value":false},
+          {"field":"k","op":"eq","value":true},
+          {"field":"k","op":"eq","value":-2},
+          {"field":"k","op":"eq","value":2},
+          {"field":"k","op":"eq","value":10},
+          {"field":"k","op":"eq","value":"10"},
+          {"field":"k","op":"eq","value":"2"},
+          {"field":"k","op":"eq","value":"雪"},
+          {"field":"k","op":"eq","value":"😀"},
+          {"field":"k","op":"eq","value":""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "arrays",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"x","op":"in","value":[3,1,1]},{"field":"x","op":"in","value":[1,3]}]}
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"x","op":"in","value":[1,3]},{"field":"x","op":"in","value":[3,1,1]}]}
+    }
+  }
+]

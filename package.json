@@ -1,11 +1,24 @@
 {
   "name": "dynamic-query",
-  "version": "1.0.16",
-  "description": "build a query object",
+  "version": "2.0.0",
+  "description": "Serializable query builders, versioned JSON AST and SQLite read adapter",
   "type": "module",
-  "main": "src/index.js",
+  "main": "./dist/index.js",
+  "bin": {
+    "dq-normalize": "bin/dq-normalize.mjs"
+  },
   "scripts": {
-    "test": "node test/index.js"
+    "build": "tsc && node scripts/build-schema.mjs",
+    "test:conformance": "npm run build && node --test test/normalization-conformance.test.js && pwsh -NoProfile -File conformance/csharp/run.ps1",
+    "example:normalize": "npm run build && node examples/normalization.mjs",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/*.test.js",
+    "format": "prettier --write src scripts test bin examples tsconfig.json package.json",
+    "prepack": "npm run build",
+    "check:selectors": "node scripts/check-selectors.mjs",
+    "benchmark": "npm run build && node scripts/benchmark.mjs",
+    "verify": "npm test && pwsh -NoProfile -File conformance/csharp/run.ps1 && node examples/normalization.mjs && npm run check:selectors -- examples/normalization.mjs examples/typed-query.ts test/types.ts && npm run check:format && node scripts/check-package.mjs",
+    "check:format": "prettier --check src scripts test bin examples tsconfig.json package.json",
+    "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "repository": {
     "type": "git",
@@ -16,12 +29,45 @@
     "sql",
     "client",
     "dynamic",
-    "query"
+    "ast"
   ],
   "author": "lv-saharan",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/lv-saharan/dynamic-query/issues"
   },
-  "homepage": "https://github.com/lv-saharan/dynamic-query#readme"
+  "homepage": "https://github.com/lv-saharan/dynamic-query#readme",
+  "devDependencies": {
+    "ajv": "8.21.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./sqlite": "./dist/adapters/sqlite.js",
+    "./schema.json": "./dist/schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/dq-normalize.mjs",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/builder",
+    "dist/protocol",
+    "dist/normalization",
+    "dist/adapters",
+    "dist/schema.json",
+    "CHANGELOG.md",
+    "docs",
+    "examples",
+    "conformance/normalization",
+    "conformance/csharp/*.cs",
+    "conformance/csharp/*.csproj",
+    "conformance/csharp/run.ps1",
+    "conformance/README.md"
+  ]
 }
