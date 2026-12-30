@@ -1,0 +1,307 @@
+[
+  {
+    "id": "where-having",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1}]},
+      "having": {"or":[{"not":{"not":{"field":"b","op":"eq","value":1}}}]}
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"field":"a","op":"eq","value":1},
+      "having": {"field":"b","op":"eq","value":1}
+    },
+    "report": {
+      "beforeNodes": 6,
+      "afterNodes": 2,
+      "changes": [
+        {"rule":"DQ-N003","path":"$.where","removedNodes":1},
+        {"rule":"DQ-N004","path":"$.having.or[0]","removedNodes":2},
+        {"rule":"DQ-N003","path":"$.having","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "exists",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {
+            "exists": {
+              "version": 2,
+              "operation": "select",
+              "resource": "items",
+              "where": {"and":[{"field":"a","op":"eq","value":1}]}
+            }
+          },
+          {"field":"b","op":"eq","value":1}
+        ]
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {
+            "exists": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}}
+          },
+          {"field":"b","op":"eq","value":1}
+        ]
+      }
+    },
+    "report": {
+      "beforeNodes": 5,
+      "afterNodes": 4,
+      "changes": [{"rule":"DQ-N003","path":"$.where.or[0].exists.where","removedNodes":1}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "exists-having",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "exists": {
+          "version": 2,
+          "operation": "select",
+          "resource": "items",
+          "where": {"field":"a","op":"eq","value":1},
+          "having": {"not":{"not":{"field":"c","op":"eq","value":1}}}
+        }
+      }
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "exists": {
+          "version": 2,
+          "operation": "select",
+          "resource": "items",
+          "where": {"field":"a","op":"eq","value":1},
+          "having": {"field":"c","op":"eq","value":1}
+        }
+      }
+    }
+  },
+  {
+    "id": "dedup-exists",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "or": [
+          {
+            "exists": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}}
+          },
+          {
+            "exists": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}}
+          }
+        ]
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "exists": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}}
+      }
+    },
+    "report": {
+      "beforeNodes": 5,
+      "afterNodes": 2,
+      "changes": [
+        {"rule":"DQ-N005","path":"$.where","removedNodes":2},
+        {"rule":"DQ-N003","path":"$.where","removedNodes":1}
+      ],
+      "skipped": null
+    }
+  },
+  {
+    "id": "explicit-boost",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1}
+        ]
+      },
+      "having": {
+        "exists": {
+          "version": 2,
+          "operation": "select",
+          "resource": "items",
+          "where": {"field":"a","op":"eq","value":1,"boost":1}
+        }
+      }
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {
+        "and": [
+          {"field":"b","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1},
+          {"field":"a","op":"eq","value":1}
+        ]
+      },
+      "having": {
+        "exists": {
+          "version": 2,
+          "operation": "select",
+          "resource": "items",
+          "where": {"field":"a","op":"eq","value":1,"boost":1}
+        }
+      }
+    },
+    "report": {"beforeNodes":6,"afterNodes":6,"changes":[],"skipped":"EXPLICIT_BOOST"}
+  },
+  {
+    "id": "boost-zero",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"a","op":"eq","value":1,"boost":0}]}
+    },
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"or":[{"field":"a","op":"eq","value":1,"boost":0}]}
+    },
+    "report": {"skipped":"EXPLICIT_BOOST"}
+  },
+  {
+    "id": "preserve-arrays",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1}]},
+      "select": ["b","a",{"field":"c","as":"alias"}],
+      "distinct": true,
+      "orderBy": [{"field":"b","direction":"asc"},{"field":"a","direction":"desc"}],
+      "joins": [
+        {"resource":"z","left":"items.a","right":"z.id","type":"left"},
+        {"resource":"d","left":"items.b","right":"d.id","type":"inner"}
+      ],
+      "groupBy": ["b","a"],
+      "limit": 12,
+      "offset": 0
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"field":"a","op":"eq","value":1},
+      "select": ["b","a",{"field":"c","as":"alias"}],
+      "distinct": true,
+      "orderBy": [{"field":"b","direction":"asc"},{"field":"a","direction":"desc"}],
+      "joins": [
+        {"resource":"z","left":"items.a","right":"z.id","type":"left"},
+        {"resource":"d","left":"items.b","right":"d.id","type":"inner"}
+      ],
+      "groupBy": ["b","a"],
+      "limit": 12,
+      "offset": 0
+    }
+  },
+  {
+    "id": "insert",
+    "input": {
+      "version": 2,
+      "operation": "insert",
+      "resource": "items",
+      "values": {"and":true,"op":"text","boost":null}
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "insert",
+      "resource": "items",
+      "values": {"and":true,"op":"text","boost":null}
+    },
+    "report": {"beforeNodes":0,"afterNodes":0,"changes":[],"skipped":null}
+  },
+  {
+    "id": "update",
+    "input": {
+      "version": 2,
+      "operation": "update",
+      "resource": "items",
+      "values": {"and":true,"op":"text","boost":null},
+      "where": {"or":[{"field":"c","op":"eq","value":1},{"field":"b","op":"eq","value":1}]}
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "update",
+      "resource": "items",
+      "values": {"and":true,"op":"text","boost":null},
+      "where": {"or":[{"field":"b","op":"eq","value":1},{"field":"c","op":"eq","value":1}]}
+    },
+    "report": {
+      "beforeNodes": 3,
+      "afterNodes": 3,
+      "changes": [{"rule":"DQ-N006","path":"$.where","removedNodes":0}],
+      "skipped": null
+    }
+  },
+  {
+    "id": "delete",
+    "input": {
+      "version": 2,
+      "operation": "delete",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1}]}
+    },
+    "expected": {"version":2,"operation":"delete","resource":"items","where":{"field":"a","op":"eq","value":1}}
+  },
+  {
+    "id": "empty-select",
+    "input": {"version":2,"operation":"select","resource":"items"},
+    "expected": {"version":2,"operation":"select","resource":"items"},
+    "report": {"beforeNodes":0,"afterNodes":0,"changes":[],"skipped":null}
+  },
+  {
+    "id": "preserve-between",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"age","op":"between","value":[60,18]}]}
+    },
+    "options": {"profile":"canonical"},
+    "expected": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"field":"age","op":"between","value":[60,18]}
+    }
+  }
+]

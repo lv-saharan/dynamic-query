@@ -1,0 +1,125 @@
+[
+  {
+    "id": "empty-and",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"and":[]}},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "empty-or",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"or":[]}},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "empty-in",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"x","op":"in","value":[]}},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "unknown-op",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1},{"field":"a","op":"oops","value":1}]}
+    },
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "extra",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"field":"a","op":"eq","value":1,"foo":true}
+    },
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "bad-version",
+    "input": {"version":1,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "no-delete-where",
+    "input": {"version":2,"operation":"delete","resource":"items"},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "invalid-nested",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"exists":{"version":2,"operation":"select","resource":"items","where":{"not":{}}}}
+    },
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "bad-value",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"gt","value":true}},
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "bad-limit",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"field":"a","op":"eq","value":1},
+      "limit": 0
+    },
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "invalid-boosted",
+    "input": {
+      "version": 2,
+      "operation": "select",
+      "resource": "items",
+      "where": {"and":[{"field":"a","op":"eq","value":1,"boost":1},{"or":[]}]}
+    },
+    "error": "INVALID_QUERY"
+  },
+  {
+    "id": "bad-options-0",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": "unknown",
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-1",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": false,
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-2",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": {"profile":"other"},
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-3",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": {"profile":"canonical","deduplicate":false},
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-4",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": {"deduplicate":1},
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-5",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": {"unknown":true},
+    "error": "INVALID_OPTIONS"
+  },
+  {
+    "id": "bad-options-6",
+    "input": {"version":2,"operation":"select","resource":"items","where":{"field":"a","op":"eq","value":1}},
+    "options": null,
+    "error": "INVALID_OPTIONS"
+  }
+]
